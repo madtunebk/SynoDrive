@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build DS920+ netboot tree and UEFI boot media for AMD Lenovo Tiny / generic hardware."""
+"""Build DS920+ netboot tree and UEFI boot media for Intel / generic x86_64 hardware."""
 import argparse
 import os
 from pathlib import Path
@@ -199,8 +199,8 @@ def build_netboot(root, runtime, kernel, ramdisk, disable_ncq=False):
             unpack_tools(tools_dir)
             run('tar', '-czf', str(root / 'tools.tar.gz'), '-C', str(tools_dir), '.')
     print(f'DS920+ Netboot TFTP root: {root}')
-    print('  UEFI PXE boot file: boot/grub/x86_64-efi/core.efi')
-    print('  BIOS PXE boot file: boot/grub/i386-pc/core.0')
+    print(f'  UEFI PXE boot file: {subdir}/x86_64-efi/core.efi')
+    print(f'  BIOS PXE boot file: {subdir}/i386-pc/core.0')
 
 
 def build_usb_image(output_path, runtime, kernel, ramdisk, disable_ncq=False, size_mib=1024):

@@ -59,7 +59,7 @@ def copy_into(source, image, offset_sectors):
         f'seek={offset_sectors * SECTOR}', 'oflag=seek_bytes', 'status=none')
 
 
-def grub_cfg(boot_from, disable_ncq=False):
+def grub_cfg(boot_from, disable_ncq=False, base=''):
     args = f'{BOOT_ARGS} dsm_boot={boot_from}'
     if disable_ncq:
         args += ' libata.force=noncq'
@@ -67,11 +67,11 @@ def grub_cfg(boot_from, disable_ncq=False):
         args += ' dsm_net=tftp://$net_default_server'
 
     src = '${src}' if boot_from == 'net' else ''
-    head = '''insmod http
+    head = f'''insmod http
 set src=
 if [ -n "$net_default_server" ]; then
-    if loadfont (http,${net_default_server}:8080)/boot/grub/fonts/unicode.pf2; then
-        set src=(http,${net_default_server}:8080)
+    if loadfont (http,${{net_default_server}}:8080){base}/boot/grub/fonts/unicode.pf2; then
+        set src=(http,${{net_default_server}}:8080)
     fi
 fi
 export src
@@ -83,28 +83,28 @@ insmod all_video
 insmod gfxterm
 insmod gfxterm_background
 insmod png
-loadfont {src}/boot/grub/fonts/unicode.pf2
+loadfont {src}{base}/boot/grub/fonts/unicode.pf2
 set gfxmode=1280x720x32,1280x720,auto
 set gfxpayload=keep
 export gfxmode
 export gfxpayload
 terminal_output gfxterm
-if background_image {src}/boot/grub/splash.png; then
+if background_image {src}{base}/boot/grub/splash.png; then
     set menu_color_normal=white/black
     set menu_color_highlight=black/cyan
 fi
 
 menuentry "Run DSM (DS923+ AMD)" {{
     echo "Loading DSM DS923+..."
-    linux {src}/boot/zImage {args}
-    initrd {src}/boot/rd.gz
+    linux {src}{base}/boot/zImage {args}
+    initrd {src}{base}/boot/rd.gz
 }}
 
 menuentry "Install / Recover DSM (DS923+ AMD)" {{
-    background_image {src}/boot/grub/maintenance.png
+    background_image {src}{base}/boot/grub/maintenance.png
     echo "Loading DSM DS923+ installer..."
-    linux {src}/boot/zImage {args} force_junior
-    initrd {src}/boot/rd.gz
+    linux {src}{base}/boot/zImage {args} force_junior
+    initrd {src}{base}/boot/rd.gz
 }}
 
 menuentry "UEFI firmware settings" {{
@@ -173,15 +173,20 @@ def build_netboot(root, runtime, kernel, ramdisk, disable_ncq=False):
     if root.exists():
         shutil.rmtree(root)
     root.mkdir(parents=True)
-    run('grub-mknetdir', f'--net-directory={root}', '--subdir=boot/grub',
+    subdir = os.environ.get('NETBOOT_SUBDIR', 'boot/grub')
+    boot_dir = str(Path(subdir).parent)
+    run('grub-mknetdir', f'--net-directory={root}', f'--subdir={subdir}',
         stdout=subprocess.DEVNULL)
-    grub = root / 'boot/grub'
+    grub = root / subdir
+    grub.mkdir(parents=True, exist_ok=True)
     (grub / 'fonts').mkdir(exist_ok=True)
-    (grub / 'grub.cfg').write_text(grub_cfg('net', disable_ncq))
+    net_base = '' if boot_dir == 'boot' else '/' + str(Path(boot_dir).parent)
+    (grub / 'grub.cfg').write_text(grub_cfg('net', disable_ncq, net_base))
     for source, destination in ((SPLASH, grub / 'splash.png'),
                                 (SPLASH_MAINTENANCE, grub / 'maintenance.png'),
                                 (GRUB_FONT, grub / 'fonts/unicode.pf2'),
-                                (kernel, root / 'boot/zImage'), (ramdisk, root / 'boot/rd.gz')):
+                                (kernel, root / boot_dir / 'zImage'),
+                                (ramdisk, root / boot_dir / 'rd.gz')):
         shutil.copyfile(source, destination)
     with tempfile.TemporaryDirectory(prefix='netboot-', dir=runtime) as temporary:
         shutil.copytree(build_hdd_bundle(Path(temporary), kernel, ramdisk, disable_ncq), root / 'hddboot')
@@ -192,8 +197,8 @@ def build_netboot(root, runtime, kernel, ramdisk, disable_ncq=False):
             unpack_tools(tools_dir)
             run('tar', '-czf', str(root / 'tools.tar.gz'), '-C', str(tools_dir), '.')
     print(f'DS923+ Netboot TFTP root: {root}')
-    print('  UEFI PXE boot file: boot/grub/x86_64-efi/core.efi')
-    print('  BIOS PXE boot file: boot/grub/i386-pc/core.0')
+    print(f'  UEFI PXE boot file: {subdir}/x86_64-efi/core.efi')
+    print(f'  BIOS PXE boot file: {subdir}/i386-pc/core.0')
 
 
 def build_usb_image(output_path, runtime, kernel, ramdisk, disable_ncq=False, size_mib=1024):
@@ -289,16 +294,22 @@ def main():
     args = parser.parse_args()
 
     RUNTIME.mkdir(parents=True, exist_ok=True)
-    if args.kernel is None:
+    vga_kernel = ROOT / 'dev/fbcon-build/out/zImage-ds923-vga'
+    if args.kernel is None and not vga_kernel.is_file():
         print("Patching DS923+ kernel...")
         run('python3', str(ROOT / 'scripts/patch-ds923-kernel.py'))
     print("Patching DS923+ ramdisk...")
     patch_env = os.environ.copy()
-    if args.kernel is not None:
+    if args.kernel is not None or vga_kernel.is_file():
         patch_env['DSM_BUILTIN_FB'] = '1'
     run('python3', str(ROOT / 'scripts/patch-ds923-rd.py'), env=patch_env)
 
-    kernel = args.kernel.resolve() if args.kernel else RUNTIME / 'zImage-ds923'
+    if args.kernel:
+        kernel = args.kernel.resolve()
+    elif vga_kernel.is_file():
+        kernel = vga_kernel.resolve()
+    else:
+        kernel = RUNTIME / 'zImage-ds923'
     if not kernel.is_file():
         parser.error(f'kernel does not exist: {kernel}')
     ramdisk = RUNTIME / 'rd-ds923.gz'

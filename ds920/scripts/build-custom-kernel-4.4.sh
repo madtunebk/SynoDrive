@@ -74,21 +74,23 @@ cp "$kernel/synoconfigs/geminilake" "$build/.config"
     -e EFI_STUB -e FB -e FB_EFI -e FB_SIMPLE -e X86_SYSFB -e FRAMEBUFFER_CONSOLE \
     -e FRAMEBUFFER_CONSOLE_DETECT_PRIMARY -e FONT_8x16 \
     -e SYNO_SMBUS_HDD_POWERCTL \
-    -e E1000E -e E1000
-# geminilake (a Realtek-only model) disables CONFIG_E1000E, so a DS920+ kernel
-# has no driver for some Intel PCH NICs (e1000e at 00:1f.6):
-# the machine boots but never gets a network interface.
+    -e IGB -e E1000E -e E1000
+# geminilake (a Realtek-only model) disables CONFIG_E1000E and builds CONFIG_IGB
+# as a module not shipped in stock rd.gz. Building IGB, E1000E, and E1000 in
+# gives network support on QEMU (-device igb) and Intel PCH NICs without extra
+# third-party modules.
 # geminilake leaves CONFIG_SYNO_SMBUS_HDD_POWERCTL off, but libata-core.c still
 # calls syno_smbus_hdd_powerctl_init() (its MY_ABC_HERE maps to another symbol
 # that IS set), so ata_syno_i2c.o must be built or vmlinux fails to link.
 
 make -C "$kernel" O="$build" CC=gcc-12 HOSTCC=gcc-12 LOCALVERSION=+ olddefconfig
-for setting in EFI_STUB FB FB_EFI FB_SIMPLE X86_SYSFB FRAMEBUFFER_CONSOLE; do
+for setting in EFI_STUB FB FB_EFI FB_SIMPLE X86_SYSFB FRAMEBUFFER_CONSOLE \
+    IGB E1000E E1000; do
     grep -qx "CONFIG_${setting}=y" "$build/.config" || {
         echo "Kernel configuration rejected CONFIG_${setting}=y" >&2
         exit 1
     }
 done
-make -C "$kernel" O="$build" CC=gcc-12 HOSTCC=gcc-12 LOCALVERSION=+ -j16 bzImage
+make -C "$kernel" O="$build" CC=gcc-12 HOSTCC=gcc-12 LOCALVERSION=+ -j"$(nproc)" bzImage
 cp "$build/arch/x86/boot/bzImage" "$output"
 echo "DS920+ custom VGA kernel: $output"

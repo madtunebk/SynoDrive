@@ -54,15 +54,18 @@ cp "$kernel/synoconfigs/r1000" "$build/.config"
 
 "$kernel/scripts/config" --file "$build/.config" \
     -e EFI_STUB -e FB -e FB_EFI -e FB_SIMPLE -e X86_SYSFB -e FRAMEBUFFER_CONSOLE \
-    -e FRAMEBUFFER_CONSOLE_DETECT_PRIMARY -e FONT_8x16
+    -e FRAMEBUFFER_CONSOLE_DETECT_PRIMARY -e FONT_8x16 \
+    -e IGB -e E1000E -e E1000 \
+    -e INPUT_KEYBOARD -e KEYBOARD_ATKBD -e SERIO_I8042
 
 make -C "$kernel" O="$build" CC=gcc-12 HOSTCC=gcc-12 LOCALVERSION=+ olddefconfig
-for setting in EFI_STUB FB FB_EFI FB_SIMPLE X86_SYSFB FRAMEBUFFER_CONSOLE; do
+for setting in EFI_STUB FB FB_EFI FB_SIMPLE X86_SYSFB FRAMEBUFFER_CONSOLE \
+    IGB E1000E E1000 KEYBOARD_ATKBD SERIO_I8042; do
     grep -qx "CONFIG_${setting}=y" "$build/.config" || {
         echo "Kernel configuration rejected CONFIG_${setting}=y" >&2
         exit 1
     }
 done
-make -C "$kernel" O="$build" CC=gcc-12 HOSTCC=gcc-12 LOCALVERSION=+ -j4 bzImage
+make -C "$kernel" O="$build" CC=gcc-12 HOSTCC=gcc-12 LOCALVERSION=+ -j"$(nproc)" bzImage
 cp "$build/arch/x86/boot/bzImage" "$output"
 echo "DS923+ custom VGA kernel: $output"

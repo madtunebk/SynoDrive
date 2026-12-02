@@ -65,7 +65,7 @@ else
     python3 scripts/patch-ds920-kernel.py
     python3 scripts/patch-ds920-rd.py
     python3 scripts/create-ds920-boot-media.py
-    args='root=/dev/md0 syno_hw_version=DS920+ vender_format_version=2 netif_num=1 macs=525400923001 syno_ttyS0=serial,0x3f8 syno_ttyS1=serial,0x2f8 syno_ttyS2=serial,0x3e8 console=ttyS0,115200n8 console=tty0 loglevel=0 panic=10 idle=nomwait processor.max_cstate=1 brd.max_part=4 ramdisk_size=327680'
+    args='root=/dev/md0 syno_hw_version=DS920+ vender_format_version=2 netif_num=1 mac1=525400923001 syno_ttyS0=serial,0x3f8 syno_ttyS1=serial,0x2f8 syno_ttyS2=serial,0x3e8 console=ttyS0,115200n8 console=tty0 loglevel=0 panic=10 idle=nomwait processor.max_cstate=1 brd.max_part=4 ramdisk_size=327680'
     [[ $boot_mode != installer ]] || args+=' force_junior'
     boot=(
         -kernel "$runtime/zImage-ds920" -initrd "$runtime/rd-ds920.gz" -append "$args"

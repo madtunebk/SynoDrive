@@ -32,9 +32,7 @@ done
 
 case $model in
 ds920)
-    # Intel PCH SATA directly on bus 00. Stock patched
-    # kernel: a custom VGA kernel loses the Synology symbols that synobios
-    # and usbcore need (they sit behind MY_DEF_HERE).
+    # Intel PCH SATA directly on bus 00 (uses custom VGA kernel when present).
     subdir=ds920/boot/grub
     remote=$tftp/ds920
     local_tree=$root/ds920/dev/ds920-netboot/ds920

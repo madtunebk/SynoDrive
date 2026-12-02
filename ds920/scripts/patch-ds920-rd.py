@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a patched ramdisk for DS920+ (kernel 4.4, platform r1000)."""
+"""Build a patched ramdisk for DS920+ (kernel 4.4, platform geminilake)."""
 import json
 import lzma
 import os

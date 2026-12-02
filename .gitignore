@@ -12,7 +12,10 @@
 **/*.pem
 **/*.p12
 **/*.pfx
+**/keys.json
 **/*.img
+**/*.qcow2
+**/*.fd
 **/*.iso
 **/*.pat
 **/*.spk
