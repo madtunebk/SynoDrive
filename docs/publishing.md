@@ -13,4 +13,6 @@ The `.gitignore` is a safeguard, not a substitute for reviewing `git ls-files` b
 
 The original scripts and documentation use [the Unlicense](../UNLICENSE). The C helpers marked `SPDX-License-Identifier: GPL-2.0` retain [GPL-2.0-only](../LICENSES/GPL-2.0-only.txt). The NVMe panel helper adapted from RR is excluded; if you supply your own local copy, check and preserve its license before distributing it.
 
+The operator supplied the redacted screenshots under `docs/images/` for documentation. The Unlicense does not claim ownership of Synology's interface or other third-party visual elements shown in them.
+
 The scripts contain model-specific patches and experimental boot behavior. Whether a particular use or redistribution is permitted depends on the software involved and applicable terms. This document does not grant rights to third-party material.

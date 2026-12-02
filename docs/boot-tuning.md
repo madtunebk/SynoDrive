@@ -43,3 +43,9 @@ The HDD boot guard uses `/usr/local/hddboot/hdd-boot.img` as its recovery image.
 - For drive compatibility diagnostics, `scripts/core/syno-drive-db.sh` can update the installed compatibility database. Review it before running as root, then use DSM's disk compatibility check for your release.
 - CPU frequency governors and hardware monitor modules must match the running kernel and hardware. The local maintenance experiments did not establish a portable configuration. Build such modules from the exact deployed kernel tree and test each target separately.
 - The adapted NVMe storage panel helper is omitted from this public repository. NVMe system installation is experimental and needs separately licensed support and target-specific validation.
+
+## Example: Intel hardware monitoring
+
+The operator supplied this sensor snapshot from an Intel test machine. It illustrates how CPU, PCH, and fan readings can be checked after boot. Values and alarm thresholds depend on the board and sensor driver; they are not recommended settings for another machine.
+
+![Terminal sensor readings on an Intel test machine with the terminal title redacted](images/intel-sensors-redacted.png)

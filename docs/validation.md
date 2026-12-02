@@ -20,3 +20,17 @@ For physical hardware, verify the target NIC MAC, boot parameters, storage mappi
 ## Physical deployment evidence
 
 Operator-provided screenshots show a DS923+ profile running DSM 7.4.1-90080 Update 2 with a Healthy status. An SSH terminal screenshot shows Linux 4.4.302+ on `synology_r1000_923+`. This deployment uses a later DSM release than the 7.2.2-72806 inputs used in the disposable DS923+ image-build check above. The screenshots are kept separate from the build test so the two results are not confused.
+
+The images below are original screenshots supplied by the operator. Black rectangles hide hostnames, a LAN address, account names, and application paths. The visible status and kernel text were not regenerated.
+
+**DSM status and version**
+
+![DSM Control Panel showing a Healthy DS923+ profile and DSM version](images/dsm-healthy-redacted.png)
+
+**Kernel reported by the running system**
+
+![Terminal showing Linux 4.4.302+ on the Synology r1000 DS923+ platform](images/kernel-terminal-redacted.png)
+
+**Resource activity**
+
+![htop showing uptime, load, and process activity with identifiers redacted](images/htop-redacted.png)
