@@ -9,6 +9,8 @@ Source scripts for local DS920+ and DS923+ boot experiments with QEMU, UEFI USB 
 3. Check [boot and hardware tuning](docs/boot-tuning.md) before deploying an image on physical hardware.
 4. Read [publishing and licensing](docs/publishing.md) before sharing any generated output or adding files.
 
+The [validation record](docs/validation.md) states what was built and booted in a disposable test, and what remains untested.
+
 The scripts expect your own legally obtained DSM files under `ds920/reference/ds920/` or `ds923/reference/ds923/`. They may modify local disk images, kernel source, or a PXE server. Review paths and commands for your environment before execution.
 
 ## Repository layout
