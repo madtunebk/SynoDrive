@@ -1,0 +1,10 @@
+# Out-of-tree framebuffer console for the DSM 5.10.55+ kernel (CONFIG_FB=m,
+# CONFIG_VT=y, no VGA console). Copied into place by scripts/build-fbcon.sh.
+ccflags-y := -DCONFIG_FRAMEBUFFER_CONSOLE=1
+
+obj-m := fbdev.o fb.o efifbdrv.o vesafb.o
+fb-y := core/fbmem.o core/fbmon.o core/fbcmap.o core/fbsysfs.o core/modedb.o \
+        core/fbcvt.o core/fbcon.o core/bitblit.o core/softcursor.o \
+        core/cfbfillrect.o core/cfbcopyarea.o core/cfbimgblt.o
+efifbdrv-y := efifb.o efifb_license.o
+CFLAGS_efifb.o := -include $(src)/efifb_compat.h

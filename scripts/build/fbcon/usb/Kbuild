@@ -1,0 +1,7 @@
+# USB 1.1 host controllers missing from the DSM 5.10.55+ ramdisk (UHCI is a
+# module DSM does not ship, OHCI is not configured). Without them a boot stick
+# on a USB 1.1 controller/companion port is invisible to DSM.
+# Copied into place by scripts/build-fbcon.sh.
+obj-m := uhci-hcd.o ohci-hcd.o ohci-pci.o
+CFLAGS_ohci-hcd.o := -DCONFIG_USB_OHCI_HCD=1 -DCONFIG_USB_OHCI_HCD_PCI=1
+CFLAGS_ohci-pci.o := -DCONFIG_USB_OHCI_HCD=1 -DCONFIG_USB_OHCI_HCD_PCI=1

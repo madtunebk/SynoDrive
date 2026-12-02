@@ -1,0 +1,7 @@
+# Keyboard drivers missing from the DSM 5.10.55+ kernel: PS/2 (i8042 + atkbd)
+# and the generic USB HID driver (DSM ships hid.ko/usbhid.ko without it).
+# Copied into place by scripts/build-fbcon.sh.
+obj-m := hid-generic.o i8042.o atkbd.o
+# include/linux/i8042.h turns the chip API into stubs unless this is set.
+CFLAGS_i8042.o := -DCONFIG_SERIO_I8042=1
+CFLAGS_atkbd.o := -DCONFIG_SERIO_I8042=1
