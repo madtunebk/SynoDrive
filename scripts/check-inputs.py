@@ -9,8 +9,8 @@ import shutil
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_COMMANDS = (
     'python3', 'bash', 'make', 'gcc-12', 'musl-gcc', 'bc', 'bison', 'flex',
-    'grub-mkstandalone', 'grub-mkimage', 'sgdisk', 'mkfs.vfat', 'mkfs.ext2',
-    'mkfs.ext4', 'mmd', 'mcopy', 'dd', 'tar',
+    'openssl', 'grub-mkstandalone', 'grub-mkimage', 'sgdisk', 'mkfs.vfat',
+    'mkfs.ext2', 'mkfs.ext4', 'mmd', 'mcopy', 'dd', 'tar',
 )
 
 

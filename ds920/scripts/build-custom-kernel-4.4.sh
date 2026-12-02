@@ -29,10 +29,10 @@ namespace = kernel / 'fs/namespace.c'
 source = namespace.read_text()
 marker = 'The virtual/USB synoboot device is selected by its filesystem label.'
 if marker not in source:
-    guard = (r'#ifdef MY_ABC_HERE\n\textern int gSynoInstallFlag;\n'
+    guard = (r'#ifdef (?:MY_ABC_HERE|CONFIG_SYNO_INSTALL_FLAG)\n\textern int gSynoInstallFlag;\n'
              r'\tif \( 0 == gSynoInstallFlag &&.*?'
              r'strstr\(dev_name, CONFIG_SYNO_USB_FLASH_DEVICE_PATH\)\) \{'
-             r'\n\t\treturn -EINVAL;\n\t\}\n#endif /\*MY_ABC_HERE\*/')
+             r'\n\t\treturn -EINVAL;\n\t\}\n#endif /\*(?:MY_ABC_HERE|CONFIG_SYNO_INSTALL_FLAG)\*/')
     source, count = re.subn(guard, f'/* {marker} */', source, count=1, flags=re.S)
     assert count == 1, 'Review Synology synoboot mount guard'
     namespace.write_text(source)
@@ -40,10 +40,11 @@ assert marker in source
 
 vt = kernel / 'drivers/tty/vt/vt.c'
 source = vt.read_text()
-target = '#ifdef MY_ABC_HERE\n/*\n * virtual terminal is not actvated in our implementation,\n * so the related functions is not needed.\n */'
-if target in source:
-    source = source.replace(target, '#if 0')
-    vt.write_text(source)
+for macro in ('MY_ABC_HERE', 'CONFIG_SYNO_X86_TTY_CONSOLE_OUTPUT'):
+    target = f'#ifdef {macro}\n/*\n * virtual terminal is not actvated in our implementation,\n * so the related functions is not needed.\n */'
+    if target in source:
+        source = source.replace(target, '#if 0')
+vt.write_text(source)
 
 sysctl = kernel / 'kernel/sysctl.c'
 source = sysctl.read_text()
@@ -75,6 +76,20 @@ cp "$kernel/synoconfigs/geminilake" "$build/.config"
     -e FRAMEBUFFER_CONSOLE_DETECT_PRIMARY -e FONT_8x16 \
     -e SYNO_SMBUS_HDD_POWERCTL \
     -e IGB -e E1000E -e E1000
+# Synology's 7.4 GPL archive omits crypto/hydrogen.h and private signing keys
+# under certs/. Keep CONFIG_MODULE_SIG=y for stock .ko ABI compatibility using
+# an auto-generated local build key, and disable ramdisk integrity checking when
+# hydrogen.h is absent.
+if [[ ! -f $kernel/include/crypto/hydrogen.h ]]; then
+    "$kernel/scripts/config" --file "$build/.config" \
+        -d SYNO_RAMDISK_INTEGRITY_CHECK -d SYNO_KEXEC_TEST
+fi
+if [[ ! -f $kernel/certs/signing_key ]]; then
+    "$kernel/scripts/config" --file "$build/.config" \
+        -d SYNO_KEY -d SYNO_SYSTEM_UNTRUSTED_KEYRING \
+        --set-str MODULE_SIG_KEY "certs/signing_key.pem" \
+        --set-str SYSTEM_TRUSTED_KEYS ""
+fi
 # geminilake (a Realtek-only model) disables CONFIG_E1000E and builds CONFIG_IGB
 # as a module not shipped in stock rd.gz. Building IGB, E1000E, and E1000 in
 # gives network support on QEMU (-device igb) and Intel PCH NICs without extra

@@ -15,7 +15,7 @@ On Debian / Ubuntu:
 sudo apt-get update
 sudo apt-get install -y \
     build-essential gcc-12 musl-tools make bc bison flex \
-    libssl-dev libelf-dev xz-utils python3 \
+    libssl-dev libelf-dev openssl xz-utils python3 \
     gdisk dosfstools e2fsprogs mtools \
     grub-common grub-pc-bin grub-efi-amd64-bin curl
 ```
@@ -36,22 +36,22 @@ Download the matching official DSM `.pat` and Synology GPL kernel source archive
 
 | Model | Platform | DSM release (`.pat`) | Synology GPL kernel source (`linux-4.4.x.txz`) |
 | --- | --- | --- | --- |
-| **DS923+** | `r1000` | [DSM_DS923+_72806.pat](https://archive.synology.com/download/Os/DSM/7.2.2-72806/DSM_DS923+_72806.pat) (DSM 7.2.2-72806) | [r1000/linux-4.4.x.txz](https://archive.synology.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.2-72806/r1000/linux-4.4.x.txz) |
-| **DS920+** | `geminilake` | [DSM_DS920+_90080.pat](https://archive.synology.com/download/Os/DSM/7.4.1-90080/DSM_DS920+_90080.pat) (DSM 7.4.1-90080) | [geminilake/linux-4.4.x.txz](https://archive.synology.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.4-90080/geminilake/linux-4.4.x.txz) |
+| **DS923+** | `r1000` | [DSM_DS923+_72806.pat](https://global.synologydownload.com/download/DSM/release/7.2.2/72806/DSM_DS923%2B_72806.pat) ([index](https://archive.synology.com/download/Os/DSM/7.2.2-72806)) | [r1000/linux-4.4.x.txz](https://global.synologydownload.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.2-72806/r1000/linux-4.4.x.txz) ([index](https://archive.synology.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.2-72806)) |
+| **DS920+** | `geminilake` | [DSM_DS920+_90080.pat](https://global.synologydownload.com/download/DSM/release/7.4.1/90080/DSM_DS920%2B_90080.pat) ([index](https://archive.synology.com/download/Os/DSM/7.4.1-90080)) | [geminilake/linux-4.4.x.txz](https://global.synologydownload.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.4-90080/geminilake/linux-4.4.x.txz) ([index](https://archive.synology.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.4-90080)) |
 
 > [!NOTE]
 > The patch scripts check exact binary and source patterns. Other DSM builds may fail with an unsupported-kernel assertion. Start with the tested versions above. Keep all downloaded and extracted files local (they are ignored by `.gitignore`) and respect each component's license.
 
-Example download commands (replace `ds923` with `ds920` and swap URLs for DS920+):
+Example download commands (DS923+):
 
 ```bash
 mkdir -p ds923/download ds923/dev/kernel-src ds923/reference/ds923
 
 curl -fL -o ds923/download/DSM_DS923+_72806.pat \
-    'https://archive.synology.com/download/Os/DSM/7.2.2-72806/DSM_DS923+_72806.pat'
+    'https://global.synologydownload.com/download/DSM/release/7.2.2/72806/DSM_DS923%2B_72806.pat'
 
 curl -fL -o ds923/dev/linux-4.4.x.txz \
-    'https://archive.synology.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.2-72806/r1000/linux-4.4.x.txz'
+    'https://global.synologydownload.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.2-72806/r1000/linux-4.4.x.txz'
 ```
 
 For DS920+:
@@ -60,10 +60,10 @@ For DS920+:
 mkdir -p ds920/download ds920/dev/kernel-src ds920/reference/ds920
 
 curl -fL -o ds920/download/DSM_DS920+_90080.pat \
-    'https://archive.synology.com/download/Os/DSM/7.4.1-90080/DSM_DS920+_90080.pat'
+    'https://global.synologydownload.com/download/DSM/release/7.4.1/90080/DSM_DS920%2B_90080.pat'
 
 curl -fL -o ds920/dev/linux-4.4.x.txz \
-    'https://archive.synology.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.4-90080/geminilake/linux-4.4.x.txz'
+    'https://global.synologydownload.com/download/ToolChain/Synology%20NAS%20GPL%20Source/7.4-90080/geminilake/linux-4.4.x.txz'
 ```
 
 ---
