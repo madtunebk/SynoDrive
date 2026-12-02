@@ -28,7 +28,7 @@ The `dev/`, `reference/`, `download/`, `assets/`, and log directories are local 
 
 ## Scope
 
-These are experimental scripts for isolated test systems. They have not been packaged as a portable installer. Some paths and hardware choices are model specific. The installer console helper can enable unauthenticated root access, so use it only on an isolated network.
+These are experimental scripts for isolated test systems. They have not been packaged as a portable installer. Some paths and hardware choices are model specific. During installation, the console helper gives unauthenticated root access on the local console and over telnet port 23. Use it only on an isolated network. The helper is not installed into DSM on the disks.
 
 This project is independent of Synology and is not endorsed by it.
 

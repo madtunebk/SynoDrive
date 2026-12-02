@@ -2,6 +2,8 @@
 
 Run all commands from the repository root on Linux. Start with a disposable QEMU setup. The scripts can generate large disk images and patch local copies of kernel source and ramdisks.
 
+During installation, the patched ramdisk provides an unauthenticated root shell on the local console and over telnet port 23. Keep the installer on an isolated network. This helper is not installed into the disk-based DSM system.
+
 ## Tested input versions
 
 | Model | DSM archive | Kernel source platform |
